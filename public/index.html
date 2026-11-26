@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="A simple, thoughtful space to turn your voice into text.">
+  <title>Verba — Let your words flow</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202923;
+      --muted: #747d75;
+      --line: #e7eae4;
+      --paper: #fff;
+      --canvas: #f7f8f5;
+      --green: #2f7652;
+      --green-dark: #215b3d;
+      --green-pale: #eaf3ec;
+      --blue-pale: #eff2fa;
+      --shadow: 0 28px 90px rgba(32, 49, 38, .09);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas); line-height: 1.55; }
+    button, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #9ac5a8; outline-offset: 3px; }
+    .page { width: min(1120px, calc(100% - 44px)); margin: 0 auto; }
+    .topbar { height: 78px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; font-weight: 750; font-size: 18px; letter-spacing: -.045em; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff; background: var(--green); font-family: Georgia, serif; font-size: 19px; font-style: italic; }
+    .top-note { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+    .top-note::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #86aa8e; }
+    main { padding-bottom: 55px; }
+    .hero { max-width: 740px; margin: 0 auto; padding: 64px 0 32px; text-align: center; animation: rise-in .7s both; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 99px; color: var(--green-dark); background: var(--green-pale); font-size: 11px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .eyebrow span { font-size: 14px; }
+    h1 { margin: 17px 0 12px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(42px, 6vw, 68px); font-weight: 500; line-height: 1.04; letter-spacing: -.055em; }
+    h1 em { color: var(--green); font-weight: 500; }
+    .hero-copy { max-width: 530px; margin: 0 auto; color: var(--muted); font-size: 16px; }
+    .workspace { max-width: 860px; margin: 0 auto; border: 1px solid #e9ece6; border-radius: 22px; background: var(--paper); box-shadow: var(--shadow); overflow: hidden; animation: rise-in .75s .08s both; }
+    .workspace-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 22px; border-bottom: 1px solid var(--line); }
+    .doc-heading { display: flex; align-items: center; gap: 12px; }
+    .doc-icon { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 11px; color: var(--green); background: #f0f5ef; }
+    .doc-name { font-size: 13px; font-weight: 700; }
+    .doc-subtitle { color: var(--muted); font-size: 11px; }
+    .language { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); font-size: 12px; }
+    .language select { max-width: 135px; border: 0; background: transparent; color: var(--ink); outline: none; font-size: 12px; }
+    .paper { min-height: 300px; padding: 28px 32px 22px; position: relative; }
+    textarea { display: block; width: 100%; min-height: 245px; resize: vertical; border: 0; outline: 0; color: var(--ink); background: transparent; font-family: Georgia, "Times New Roman", serif; font-size: 20px; line-height: 1.85; }
+    textarea::placeholder { color: #a1a9a1; opacity: 1; }
+    .paper:focus-within { background: linear-gradient(180deg, #fff 0%, #fcfdfb 100%); }
+    .paper.listening textarea { animation: text-glow 2.2s ease-in-out infinite; }
+    .paper-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #909990; font-size: 11px; }
+    .paper-hint { display: flex; align-items: center; gap: 7px; }
+    .paper-hint svg { color: #839489; }
+    .word-count { font-variant-numeric: tabular-nums; }
+    .controls { min-height: 92px; display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 17px 22px; border-top: 1px solid var(--line); background: #fcfdfa; }
+    .record-group { display: flex; align-items: center; gap: 12px; }
+    .record-button { min-width: 174px; height: 48px; display: inline-flex; justify-content: center; align-items: center; gap: 10px; padding: 0 18px; border: 0; border-radius: 12px; color: #fff; background: var(--green); box-shadow: 0 7px 18px rgba(47,118,82,.2); font-size: 14px; font-weight: 700; transition: transform .18s, background .18s, box-shadow .18s; }
+    .record-button:hover { transform: translateY(-2px); background: var(--green-dark); box-shadow: 0 10px 24px rgba(47,118,82,.25); }
+    .record-button.recording { background: #a94c46; box-shadow: 0 7px 18px rgba(169,76,70,.18); }
+    .mic-icon { width: 17px; height: 17px; }
+    .record-status { min-width: 120px; color: var(--muted); font-size: 12px; }
+    .record-status strong { display: block; color: var(--ink); font-size: 12px; font-weight: 650; }
+    .record-status span { font-size: 11px; }
+    .action-group { display: flex; align-items: center; gap: 8px; }
+    .icon-button { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 11px; color: #5c665f; background: white; transition: .18s; }
+    .icon-button:hover { color: var(--green-dark); border-color: #bbd0c0; background: #f4f8f4; transform: translateY(-1px); }
+    .icon-button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .icon-button svg { width: 17px; height: 17px; }
+    .analyze-button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 15px; border: 1px solid #e1e6e1; border-radius: 11px; color: #66716a; background: #f5f7f4; font-size: 12px; font-weight: 650; transition: .18s; }
+    .analyze-button:hover { border-color: #c9d7cc; color: var(--green-dark); background: #edf3ee; }
+    .analyze-button .spark { color: #829889; font-size: 15px; }
+    .below-card { display: flex; justify-content: space-between; gap: 20px; max-width: 860px; margin: 16px auto 0; padding: 0 5px; color: #858e87; font-size: 11px; }
+    .below-card strong { color: #68736b; font-weight: 650; }
+    .coming-copy { display: inline-flex; align-items: center; gap: 6px; }
+    .wave { height: 22px; display: none; align-items: center; gap: 3px; }
+    .wave.active { display: flex; }
+    .wave i { width: 3px; height: 7px; border-radius: 5px; background: #c97b74; animation: wave .85s ease-in-out infinite alternate; }
+    .wave i:nth-child(2n) { animation-delay: .2s; }
+    .wave i:nth-child(3n) { animation-delay: .4s; }
+    .wave i:nth-child(4n) { animation-delay: .1s; }
+    .modal-backdrop { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(22, 35, 27, .42); backdrop-filter: blur(5px); opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
+    .modal { width: min(430px, 100%); position: relative; padding: 34px 30px 29px; border: 1px solid rgba(255,255,255,.7); border-radius: 22px; background: #fff; box-shadow: 0 28px 80px rgba(20,32,24,.24); text-align: center; transform: translateY(12px) scale(.98); transition: transform .24s; }
+    .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
+    .modal-icon { width: 58px; height: 58px; display: grid; place-items: center; margin: 0 auto 18px; border-radius: 18px; color: var(--green); background: var(--green-pale); font-size: 25px; }
+    .modal-kicker { color: var(--green); font-size: 10px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
+    .modal h2 { margin: 8px 0 10px; font-family: Georgia, serif; font-size: 30px; font-weight: 500; letter-spacing: -.035em; }
+    .modal p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .modal strong { color: var(--ink); font-weight: 650; }
+    .modal-return { width: 100%; min-height: 47px; margin-top: 23px; border: 0; border-radius: 11px; color: #fff; background: var(--green); font-size: 13px; font-weight: 700; transition: background .18s, transform .18s; }
+    .modal-return:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .modal-close { position: absolute; top: 13px; right: 13px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; color: #7a857d; background: #f4f6f2; font-size: 18px; }
+    .toast { position: fixed; z-index: 20; bottom: 24px; left: 50%; max-width: calc(100vw - 32px); padding: 11px 15px; border-radius: 11px; color: #fff; background: #25342a; box-shadow: 0 12px 35px rgba(23,40,29,.2); font-size: 13px; opacity: 0; pointer-events: none; transform: translate(-50%, 12px); transition: .22s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes wave { from { height: 5px; opacity: .65; } to { height: 19px; opacity: 1; } }
+    @keyframes text-glow { 0%, 100% { text-shadow: 0 0 0 rgba(47,118,82,0); } 50% { text-shadow: 0 0 16px rgba(47,118,82,.13); } }
+    @media (max-width: 680px) {
+      .page { width: min(100% - 28px, 540px); }
+      .topbar { height: 68px; }
+      .top-note { font-size: 0; }
+      .top-note::before { width: 8px; height: 8px; }
+      .hero { padding: 48px 0 25px; }
+      .hero-copy { font-size: 14px; }
+      .workspace { border-radius: 18px; }
+      .workspace-head { padding: 14px 16px; }
+      .paper { min-height: 280px; padding: 20px 19px 17px; }
+      textarea { min-height: 220px; font-size: 18px; }
+      .controls { align-items: stretch; flex-direction: column; padding: 15px; }
+      .record-group { justify-content: space-between; }
+      .record-button { flex: 1; }
+      .action-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .icon-button { width: 100%; }
+      .analyze-button { min-height: 42px; }
+      .below-card { flex-direction: column; gap: 5px; }
+    }
+    @media (max-width: 390px) {
+      .doc-subtitle { display: none; }
+      .language { gap: 3px; padding: 6px; }
+      .language select { max-width: 105px; }
+      .record-status { min-width: 98px; }
+      .record-status span { font-size: 10px; }
+      .below-card { font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="page topbar">
+    <a class="brand" href="#" aria-label="Verba home"><span class="brand-mark">v</span><span>verba</span></a>
+    <div class="top-note">A calm space for your thoughts</div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="eyebrow"><span>✳</span> your voice, written naturally</div>
+      <h1>Let your words<br><em>flow.</em></h1>
+      <p class="hero-copy">Speak the way you think. Verba turns your voice into text, so you can stay in the moment and keep your ideas moving.</p>
+    </section>
+
+    <section class="workspace" aria-label="Voice to text workspace">
+      <div class="workspace-head">
+        <div class="doc-heading">
+          <div class="doc-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 3.75h7l4.25 4.3v12.2H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 4v4.5h4M8.5 12h7M8.5 15.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <div><div class="doc-name">Your transcript</div><div class="doc-subtitle">Your words, just as you said them</div></div>
+        </div>
+        <label class="language"><span>Language</span>
+          <select id="language" aria-label="Recognition language">
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="hi-IN">हिन्दी</option>
+            <option value="es-ES">Español</option>
+            <option value="fr-FR">Français</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="paper" id="paper">
+        <textarea id="transcript" aria-label="Transcript text" placeholder="Your words will appear here…&#10;&#10;Press the microphone and start speaking. You can also type or edit your text anytime." spellcheck="true"></textarea>
+        <div class="paper-foot">
+          <span class="paper-hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Tip: your transcript stays editable</span>
+          <span class="word-count" id="word-count">0 words · 0 characters</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="record-group">
+          <button class="record-button" id="record-button" type="button">
+            <svg class="mic-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span id="record-label">Start speaking</span>
+          </button>
+          <div class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="record-status" aria-live="polite"><strong id="status-title">Ready when you are</strong><span id="status-detail">Tap the mic to begin</span></div>
+        </div>
+        <div class="action-group">
+          <button class="icon-button" id="copy-button" type="button" aria-label="Copy transcript" title="Copy transcript" disabled><svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="11" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M15 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7"/></svg></button>
+          <button class="icon-button" id="download-button" type="button" aria-label="Download transcript" title="Download transcript" disabled><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="icon-button" id="clear-button" type="button" aria-label="Clear transcript" title="Clear transcript" disabled><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M10 11v6m4-6v6M6.5 7l1 13h9l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="analyze-button" id="analyze-button" type="button"><span class="spark">✳</span> Grammar &amp; analysis</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="below-card"><span>Made for clear thoughts and easy expression.</span><span class="coming-copy"><strong>Grammar &amp; writing help</strong> is coming soon.</span></div>
+  </main>
+
+  <div class="modal-backdrop" id="coming-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <section class="modal">
+      <button class="modal-close" id="close-modal" type="button" aria-label="Close">×</button>
+      <div class="modal-icon" aria-hidden="true">✳</div>
+      <div class="modal-kicker">A little more time</div>
+      <h2 id="modal-title">We’re working on it.</h2>
+      <p>Grammar checks and writing suggestions are on their way. We’re making them thoughtful, so your words still sound like <strong>you</strong>.</p>
+      <button class="modal-return" id="return-to-voice" type="button">Back to voice-to-text</button>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const $ = selector => document.querySelector(selector);
+      const transcript = $("#transcript");
+      const recognitionApi = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const state = { recognition: null, recording: false, paused: false, finalText: "", baseText: "", toastTimer: null };
+
+      function showToast(message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+      function updateTranscriptUI() {
+        const value = transcript.value;
+        const words = (value.trim().match(/\S+/g) || []).length;
+        $("#word-count").textContent = `${words} ${words === 1 ? "word" : "words"} · ${value.length} ${value.length === 1 ? "character" : "characters"}`;
+        const hasText = Boolean(value.trim());
+        ["#copy-button", "#download-button", "#clear-button"].forEach(id => { $(id).disabled = !hasText; });
+      }
+      function updateRecordingUI() {
+        $("#record-button").classList.toggle("recording", state.recording && !state.paused);
+        $("#paper").classList.toggle("listening", state.recording && !state.paused);
+        $("#wave").classList.toggle("active", state.recording && !state.paused);
+        $("#record-label").textContent = state.recording ? (state.paused ? "Resume speaking" : "Stop speaking") : "Start speaking";
+        $("#status-title").textContent = state.recording ? (state.paused ? "Paused" : "Listening to you") : (transcript.value.trim() ? "Your transcript is ready" : "Ready when you are");
+        $("#status-detail").textContent = state.recording ? (state.paused ? "Tap the button to continue" : "Speak naturally · tap to finish") : (transcript.value.trim() ? "Edit, copy, or download it" : "Tap the mic to begin");
+      }
+      function closeRecognition() {
+        const oldRecognition = state.recognition;
+        state.recognition = null;
+        try { oldRecognition?.stop(); } catch (_) {}
+      }
+      function startRecognition() {
+        if (!recognitionApi) {
+          showToast("Speech input isn’t supported in this browser. Try Chrome or Edge, or type your text.");
+          return false;
+        }
+        const recognition = new recognitionApi();
+        state.recognition = recognition;
+        recognition.lang = $("#language").value;
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.onresult = event => {
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const words = event.results[i][0].transcript;
+            if (event.results[i].isFinal) state.finalText += words;
+            else interim += words;
+          }
+          transcript.value = state.baseText + state.finalText + interim;
+          transcript.scrollTop = transcript.scrollHeight;
+          updateTranscriptUI();
+        };
+        recognition.onerror = event => {
+          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            showToast("Allow microphone access in your browser, then try again.");
+            finishRecording();
+          } else if (event.error === "network") {
+            showToast("Your browser’s speech service needs an internet connection. You can keep typing here.");
+            finishRecording();
+          } else if (!(["no-speech", "aborted"].includes(event.error))) {
+            showToast(`Speech input issue: ${event.error}. You can continue by typing.`);
+          }
+        };
+        recognition.onend = () => {
+          if (state.recording && !state.paused && state.recognition === recognition) {
+            state.recognition = null;
+            window.setTimeout(() => {
+              if (state.recording && !state.paused && !state.recognition) startRecognition();
+            }, 120);
+          }
+        };
+        try { recognition.start(); return true; }
+        catch (_) { state.recognition = null; showToast("Couldn’t start the microphone. Please try again."); return false; }
+      }
+      function beginRecording() {
+        state.baseText = transcript.value;
+        if (state.baseText && !/\s$/.test(state.baseText)) state.baseText += " ";
+        state.finalText = "";
+        state.recording = true;
+        state.paused = false;
+        if (!startRecognition()) { state.recording = false; updateRecordingUI(); return; }
+        updateRecordingUI();
+      }
+      function finishRecording() {
+        const wasRecording = state.recording;
+        state.recording = false;
+        state.paused = false;
+        closeRecognition();
+        updateRecordingUI();
+        updateTranscriptUI();
+        if (wasRecording && transcript.value.trim()) showToast("Your transcript is ready. You can edit it anytime.");
+      }
+      $("#record-button").addEventListener("click", () => {
+        if (!state.recording) { beginRecording(); return; }
+        if (state.paused) {
+          state.paused = false;
+          startRecognition();
+          updateRecordingUI();
+        } else finishRecording();
+      });
+      transcript.addEventListener("input", () => { updateTranscriptUI(); if (!state.recording) updateRecordingUI(); });
+      $("#copy-button").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(transcript.value); showToast("Transcript copied to clipboard."); }
+        catch (_) { transcript.focus(); transcript.select(); showToast("Select and copy your transcript."); }
+      });
+      $("#download-button").addEventListener("click", () => {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([transcript.value], { type: "text/plain;charset=utf-8" }));
+        link.download = "verba-transcript.txt";
+        document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(link.href);
+        showToast("Transcript downloaded.");
+      });
+      $("#clear-button").addEventListener("click", () => {
+        if (state.recording) finishRecording();
+        transcript.value = ""; state.finalText = ""; state.baseText = "";
+        updateTranscriptUI(); updateRecordingUI(); transcript.focus();
+      });
+      const modal = $("#coming-modal");
+      function openModal() { modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); $("#return-to-voice").focus(); }
+      function closeModal() { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); $("#analyze-button").focus(); }
+      $("#analyze-button").addEventListener("click", openModal);
+      $("#close-modal").addEventListener("click", closeModal);
+      $("#return-to-voice").addEventListener("click", closeModal);
+      modal.addEventListener("click", event => { if (event.target === modal) closeModal(); });
+      document.addEventListener("keydown", event => { if (event.key === "Escape" && modal.classList.contains("open")) closeModal(); });
+      updateTranscriptUI(); updateRecordingUI();
+    })();
+  </script>
+</body>
+</html>
